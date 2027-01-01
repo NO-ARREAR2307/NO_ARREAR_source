@@ -1,0 +1,72 @@
+/* Study Planner. Session types: Learning = crimson, Practice = black, Revision = champagne. */
+.planner .card:hover { box-shadow: var(--shadow-sm); }
+.planner .alert { margin-bottom: var(--space-3); }
+.planner-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
+.planner-head p { margin: 0; }
+
+.planner-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.planner-fieldset { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.planner-fieldset legend { margin-bottom: var(--space-3); padding: 0; font-family: var(--font-heading); font-weight: 600; }
+.planner-subject { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-3); align-items: start; padding-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+.planner-subject > .field:nth-child(2) { grid-column: 1; }
+.planner-subject__remove { grid-column: 2; grid-row: 1; margin-top: 1.6rem; }
+.planner-subject__remove:disabled { opacity: 0.35; cursor: not-allowed; }
+.planner-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--space-2); }
+.planner-day { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1.5px solid var(--border); border-radius: var(--radius-md); }
+.planner-day.is-on { border-color: var(--crimson); background: var(--champagne-soft); }
+.planner-day label { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.planner-day input[type='checkbox'] { accent-color: var(--crimson); }
+.planner-day .field__input { padding: 0.4rem 0.6rem; }
+.planner-times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.planner-subjects { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; padding: 0; list-style: none; }
+.planner-subjects li { padding: 0.25rem 0.75rem; font-size: var(--fs-sm); background: var(--champagne-soft); border: 1px solid var(--champagne); border-radius: var(--radius-full); overflow-wrap: anywhere; }
+.planner-progress { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-3); font-size: var(--fs-sm); font-weight: 600; }
+.planner-progress progress { flex: 1 1 200px; height: 10px; accent-color: var(--crimson); }
+.planner-tools { margin-bottom: var(--space-4); }
+.planner-preview__actions { margin-top: var(--space-4); }
+
+.timetable__bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.timetable__switch { display: inline-flex; padding: 3px; background: var(--black-red); border-radius: var(--radius-full); }
+.timetable__switch button { padding: 0.4rem 1rem; border: 0; border-radius: var(--radius-full); background: none; color: var(--white); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.timetable__switch button[aria-pressed='true'] { background: var(--champagne); color: var(--black-red); }
+.timetable__nav { display: flex; align-items: center; gap: var(--space-2); }
+.timetable__nav .field__input { width: auto; padding: 0.4rem 0.6rem; }
+.timetable__nav .icon-btn:disabled { opacity: 0.3; cursor: default; }
+.timetable__heading { margin-bottom: var(--space-3); }
+.timetable ol { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.timetable__break { padding: 0 var(--space-4); font-size: var(--fs-xs); color: var(--text-muted); }
+
+.timetable__week { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-bottom: var(--space-3); }
+.timetable__column { min-width: 0; padding: var(--space-2); background: var(--bg); border-radius: var(--radius-md); border-top: 3px solid var(--black-red); }
+.timetable__column.is-today { border-top-color: var(--crimson); }
+.timetable__column.is-outside { opacity: 0.55; }
+.timetable__date { width: 100%; margin-bottom: var(--space-2); padding: 0.25rem; border: 0; border-radius: var(--radius-sm); background: none; font-weight: 700; text-align: left; cursor: pointer; }
+.timetable__date:hover:not(:disabled) { color: var(--crimson); }
+.timetable__date:disabled { cursor: default; }
+.timetable__free { margin: 0; padding: 0 0.25rem; font-size: var(--fs-xs); color: var(--text-muted); }
+
+.session { min-width: 0; padding: var(--space-3); background: var(--white); border: 1px solid var(--border); border-left: 5px solid var(--crimson); border-radius: var(--radius-sm); }
+.session p { margin: 0; overflow-wrap: anywhere; }
+.session--practice { border-left-color: var(--black-red); }
+.session--revision { border-left-color: var(--champagne); }
+.session.is-done { background: var(--champagne-soft); }
+.session__time { font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+.session__subject { font-weight: 500; }
+.session.is-done .session__subject { text-decoration: line-through; color: var(--text-muted); }
+.session__tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+.session__type, .session__status { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1rem 0.5rem; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 600; }
+.session--learning .session__type { background: var(--crimson); color: var(--white); }
+.session--practice .session__type { background: var(--black-red); color: var(--white); }
+.session--revision .session__type { background: var(--champagne); color: var(--black-red); }
+.session__status { border: 1px solid var(--crimson); color: var(--crimson-dark); }
+.session__status.is-done { border-color: var(--black-red); background: var(--black-red); color: var(--champagne); }
+.session__resources { margin-top: var(--space-2) !important; font-size: var(--fs-sm); }
+.session__resources a { color: var(--crimson); font-weight: 600; text-decoration: underline; }
+.session__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-top: var(--space-2); }
+
+/* Seven columns only when each is wide enough to read; otherwise the week stacks. */
+@media (min-width: 1200px) {
+  .timetable__week { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2); }
+  .timetable__week .session { padding: var(--space-2); }
+}

@@ -16,16 +16,19 @@ const toInt = (value, fallback) => {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 
 const nodeEnv = process.env.NODE_ENV || 'development';
+// Render sets this variable on every service.
+const onRender = process.env.RENDER === 'true';
 
 const config = {
   nodeEnv,
   isProduction: nodeEnv === 'production',
+  onRender,
   port: toInt(process.env.PORT, 5000),
   apiPrefix: '/api',
   mongoUri: (process.env.MONGO_URI || '').trim(),
   corsOrigins: (process.env.CORS_ORIGIN || 'http://localhost:5173')
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, '')) // browsers send origins without a trailing slash
     .filter(Boolean),
   // Used by utils/generateToken.js and middleware/authMiddleware.js.
   jwt: {
@@ -99,6 +102,18 @@ const config = {
     fromAddress: (process.env.EMAIL_FROM_ADDRESS || '').trim(), // must be a verified sender in Brevo
     fromName: (process.env.EMAIL_FROM_NAME || 'NO_ARREAR').trim(),
     timeoutMs: toInt(process.env.EMAIL_TIMEOUT_MS, 15 * 1000),
+  },
+  // Phase 5: Web Push (VAPID). Optional: without both keys, browser notifications are reported as unavailable.
+  push: {
+    publicKey: (process.env.VAPID_PUBLIC_KEY || '').trim(),
+    privateKey: (process.env.VAPID_PRIVATE_KEY || '').trim(),
+    subject: (process.env.VAPID_SUBJECT || '').trim(),
+  },
+  // Phase 6: automated study reminders (services/reminderScheduler.js).
+  scheduler: {
+    enabled: (process.env.SCHEDULER_ENABLED || 'true').trim().toLowerCase() !== 'false',
+    // 10 to 60 seconds, so that "starts now" reminders are never more than a minute late.
+    intervalMs: Math.min(60, Math.max(10, toInt(process.env.SCHEDULER_INTERVAL_SECONDS, 30))) * 1000,
   },
   // Student email verification codes (services/otpService.js). The 6-digit length and the 5-minute
   // lifetime are fixed in the service on purpose; only the resend limits are configurable.
@@ -228,6 +243,24 @@ const validateEnv = () => {
     if (!Number.isInteger(materialChars) || materialChars < 5000 || materialChars > 400000) {
       problems.push(`MAX_MATERIAL_CHARS_PER_REQUEST must be a whole number between 5000 and 400000 (received "${rawMaterialChars}").`);
     }
+  }
+
+  // ----- Web Push: all three values or none -----
+  const { publicKey, privateKey, subject } = config.push;
+  if (publicKey || privateKey) {
+    const bytes = (value) => (/^[A-Za-z0-9_-]+$/.test(value) ? Buffer.from(value, 'base64url').length : 0);
+    if (bytes(publicKey) !== 65 || bytes(privateKey) !== 32) {
+      problems.push('VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY must be a matching pair. Create one with: npm run vapid:generate');
+    }
+    if (!/^(mailto:[^\s@]+@[^\s@]+|https:\/\/[^\s/]+\S*)$/i.test(subject)) {
+      problems.push('VAPID_SUBJECT must be a contact address such as mailto:you@your-domain.com, or an https:// URL.');
+    }
+  }
+
+  if (config.isProduction && !(process.env.CORS_ORIGIN || '').trim()) {
+    problems.push('CORS_ORIGIN must be set in production to the frontend address, for example https://your-app.onrender.com.');
+  } else if (config.corsOrigins.some((origin) => !/^https?:\/\/[^\s/*]+$/.test(origin))) {
+    problems.push('CORS_ORIGIN must be a comma-separated list of origins such as https://your-app.onrender.com (no path, no "*").');
   }
 
   if (config.corsOrigins.length === 0) {

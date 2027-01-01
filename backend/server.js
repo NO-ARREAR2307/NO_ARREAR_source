@@ -29,8 +29,13 @@ if (isEmailConfigured()) {
   logger.warn('Brevo email is not configured: verification emails cannot be sent (registration still works; resending a code answers 503) until BREVO_API_KEY and EMAIL_FROM_ADDRESS are set.');
 }
 
+if (config.onRender && !process.env.PAPERS_UPLOAD_DIR) {
+  logger.warn('PAPERS_UPLOAD_DIR is not set: uploaded study materials are lost on every restart. Point it at a persistent disk.');
+}
+
 const app = require('./app');
 const { connectDB, disconnectDB } = require('./config/db');
+const scheduler = require('./services/reminderScheduler');
 
 let server;
 
@@ -46,6 +51,7 @@ const startServer = async () => {
 
   server = app.listen(config.port, () => {
     logger.info(`StudyWise AI API running in ${config.nodeEnv} mode at http://localhost:${config.port}${config.apiPrefix}`);
+    scheduler.start();
     logger.info(`Health check: http://localhost:${config.port}${config.apiPrefix}/health`);
   });
 
@@ -76,6 +82,7 @@ const shutdown = async (reason, exitCode = 0) => {
   forceExit.unref();
 
   try {
+    await scheduler.stop();
     if (server) {
       await new Promise((resolve, reject) => {
         server.close((error) => (error ? reject(error) : resolve()));

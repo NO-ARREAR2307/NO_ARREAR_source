@@ -11,6 +11,7 @@
     "test": "node --test",
     "check:gemini": "node scripts/checkGemini.js",
     "seed:admin": "node scripts/seedAdmin.js",
+    "vapid:generate": "node scripts/generateVapidKeys.js",
     "sync:academic-indexes": "node scripts/syncAcademicIndexes.js",
     "migrate:academic": "node scripts/migrateAcademicSchema.js"
   },
@@ -39,7 +40,8 @@
     "multer": "^2.0.2",
     "pdfjs-dist": "^5.4.0",
     "sharp": "^0.35.4",
-    "tesseract.js": "^6.0.1"
+    "tesseract.js": "^6.0.1",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

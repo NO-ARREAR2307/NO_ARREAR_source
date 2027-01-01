@@ -7,11 +7,13 @@ export const UNAUTHORIZED_EVENT = 'noarrear:unauthorized'
  * Shared Axios instance. Import this (or the helpers below) from any service
  * module instead of calling axios directly.
  */
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/+$/, '')
+// Long enough for a sleeping server to wake up before the request is given up.
+export const REQUEST_TIMEOUT_MS = 70000
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: REQUEST_TIMEOUT_MS,
   headers: { 'Content-Type': 'application/json' },
 })
 

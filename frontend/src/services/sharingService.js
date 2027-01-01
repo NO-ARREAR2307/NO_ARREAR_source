@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { API_BASE_URL, del, get, post } from './api.js'
+import { API_BASE_URL, REQUEST_TIMEOUT_MS, del, get, post } from './api.js'
 import { readBlobError } from './materialService.js'
 
 // Phase 4.3B: sharing of study materials. Backend routes (already built, not modified):
@@ -27,7 +27,7 @@ export const revokeShare = (id) => del(`/papers/${id}/share`)
 
 // ---- Public side: a separate client on purpose. A visitor may happen to be logged in, but the share link must not
 // ---- send that login token, and a failed public request must never end their session.
-const publicApi = axios.create({ baseURL: API_BASE_URL, timeout: 15000 })
+const publicApi = axios.create({ baseURL: API_BASE_URL, timeout: REQUEST_TIMEOUT_MS })
 publicApi.interceptors.response.use(
   (response) => response,
   (error) => {

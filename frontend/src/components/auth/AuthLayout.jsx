@@ -1,4 +1,6 @@
+import { Suspense } from 'react'
 import { Link, Outlet } from 'react-router-dom'
+import PageLoader from '../ui/PageLoader.jsx'
 import logo from '../../assets/logo.png'
 import HeroArt from '../landing/HeroArt.jsx'
 
@@ -29,7 +31,7 @@ function AuthLayout() {
           <span className="brand__name">NO_ARREAR</span>
         </Link>
         <div className="auth__card">
-          <Outlet />
+          <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
         </div>
       </main>
     </div>

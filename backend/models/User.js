@@ -55,6 +55,11 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // IANA zone reported by the student's browser; study session times are read in it (Phase 6 reminders).
+    timeZone: {
+      type: String,
+      maxlength: 64,
+    },
     course: {
       type: String,
       trim: true,

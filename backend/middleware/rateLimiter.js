@@ -8,6 +8,8 @@ const ApiError = require('../utils/ApiError');
 const apiLimiter = rateLimit({
   windowMs: config.rateLimit.windowMs,
   limit: config.rateLimit.max,
+  // The host's health checks must never be refused.
+  skip: (req) => req.path === '/health',
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   handler: (req, res, next) => {
@@ -87,7 +89,33 @@ const passwordResetVerifyLimiter = rateLimit({
   },
 });
 
+// Per-student limiter for the AI timetable preview (must run AFTER protect).
+const studyTimetableLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => String(req.user._id),
+  handler: (req, res, next) => {
+    next(ApiError.tooManyRequests('Too many timetable requests. Please try again later.'));
+  },
+});
+
+// Per-student limiter for test push notifications (must run AFTER protect).
+const pushTestLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => String(req.user._id),
+  handler: (req, res, next) => {
+    next(ApiError.tooManyRequests('Too many test notifications. Please try again later.'));
+  },
+});
+
 module.exports = {
+  pushTestLimiter,
+  studyTimetableLimiter,
   apiLimiter,
   extractionLimiter,
   sharedMaterialLimiter,

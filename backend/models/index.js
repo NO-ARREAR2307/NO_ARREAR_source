@@ -13,5 +13,9 @@ const EmailOtp = require('./EmailOtp');
 const PasswordReset = require('./PasswordReset');
 const SavedQuestionSet = require('./SavedQuestionSet');
 const GeneratedQuestionSet = require('./GeneratedQuestionSet');
+const StudyPlan = require('./StudyPlan');
+const StudySession = require('./StudySession');
+const Notification = require('./Notification');
+const PushSubscription = require('./PushSubscription');
 
-module.exports = { User, University, Department, Regulation, Semester, Subject, Paper, EmailOtp, PasswordReset, SavedQuestionSet, GeneratedQuestionSet };
+module.exports = { User, University, Department, Regulation, Semester, Subject, Paper, EmailOtp, PasswordReset, SavedQuestionSet, GeneratedQuestionSet, StudyPlan, StudySession, Notification, PushSubscription };

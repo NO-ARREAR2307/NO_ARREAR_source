@@ -1,4 +1,4 @@
-import { Bookmark, BookOpen, FolderOpen, Layers, LayoutDashboard, Sparkles, User, X } from 'lucide-react'
+import { Bookmark, BookOpen, CalendarDays, FolderOpen, Layers, LayoutDashboard, Sparkles, User, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth.js'
 import { isAdmin } from '../../utils/roles.js'
@@ -10,12 +10,13 @@ const links = [
   { to: '/materials', label: 'Study Materials', icon: FolderOpen },
   { to: '/generate-questions', label: 'Generate Questions', icon: Sparkles },
   { to: '/saved-questions', label: 'Saved Questions', icon: Bookmark },
+  { to: '/study-planner', label: 'Study Planner', icon: CalendarDays, studentOnly: true },
   { to: '/components', label: 'Components', icon: Layers, adminOnly: true },
 ]
 
 function Sidebar({ isOpen, onClose }) {
   const { user } = useAuth()
-  const visibleLinks = links.filter((link) => !link.adminOnly || isAdmin(user))
+  const visibleLinks = links.filter((link) => (!link.adminOnly || isAdmin(user)) && (!link.studentOnly || !isAdmin(user)))
 
   return (
     <>

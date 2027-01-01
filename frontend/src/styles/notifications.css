@@ -1,0 +1,47 @@
+/* Dashboard notifications: navbar bell and panel. */
+.notification-bell { position: relative; display: inline-grid; place-items: center; color: var(--champagne); }
+.notification-bell__count { position: absolute; top: -3px; right: -5px; min-width: 18px; padding: 0 5px; border-radius: var(--radius-full); background: var(--crimson); color: var(--white); font-size: 0.68rem; font-weight: 700; line-height: 18px; text-align: center; }
+
+.notification-panel { scroll-margin-top: calc(var(--navbar-h) + var(--space-4)); }
+.notification-panel .alert { margin-bottom: var(--space-3); }
+.notification-list { display: flex; flex-direction: column; gap: var(--space-2); max-height: 26rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+
+.notification { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3); background: var(--white); border: 1px solid var(--border); border-left: 5px solid var(--border); border-radius: var(--radius-sm); }
+.notification.is-unread { background: var(--champagne-soft); border-left-color: var(--crimson); }
+.notification__icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-full); background: var(--black-red); color: var(--champagne); }
+.notification--missed_session .notification__icon { background: var(--crimson); color: var(--white); }
+.notification--motivation .notification__icon { background: var(--champagne); color: var(--black-red); }
+.notification__body { flex: 1; min-width: 0; }
+.notification__body p { margin: 0; overflow-wrap: anywhere; }
+.notification__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-weight: 700; }
+.notification__new { padding: 0 0.5rem; border-radius: var(--radius-full); background: var(--crimson); color: var(--white); font-size: var(--fs-xs); }
+.notification__message { font-size: var(--fs-sm); }
+.notification__meta { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-1) !important; font-size: var(--fs-xs); color: var(--text-muted); }
+.notification__meta a { color: var(--crimson); font-weight: 600; text-decoration: underline; }
+.notification__actions { flex: none; display: flex; gap: var(--space-1); }
+.notification__actions .icon-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* Browser push settings, under the notification list. */
+.push-settings { margin-top: var(--space-4); }
+.push-settings .alert { margin-bottom: var(--space-3); }
+.push-status { display: flex; flex-wrap: wrap; gap: var(--space-5); margin: 0 0 var(--space-3); }
+.push-status dt { font-size: var(--fs-xs); color: var(--text-muted); }
+.push-status dd { margin: var(--space-1) 0 0; }
+.push-badge { display: inline-block; padding: 0.15rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-full); background: var(--white); font-size: var(--fs-sm); font-weight: 600; }
+.push-badge.is-on { border-color: var(--black-red); background: var(--black-red); color: var(--champagne); }
+.push-badge.is-blocked { border-color: var(--crimson); background: var(--crimson); color: var(--white); }
+.push-devices { margin-top: var(--space-4); }
+.push-devices__title { margin: 0 0 var(--space-2); font-size: var(--fs-sm); font-weight: 700; }
+.push-devices ul { margin: 0; padding: 0; list-style: none; }
+.push-devices li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--border); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+
+/* Small phones: keep the app name and the bell from overlapping in the navbar. */
+.notification-panel { margin-bottom: var(--space-4); }
+@media (max-width: 420px) {
+  .navbar .navbar__left, .navbar .navbar__right { gap: var(--space-2); }
+  .navbar .brand__name { font-size: 0.95rem; letter-spacing: 0; }
+  .navbar .navbar__right .btn svg { display: none; }
+}
+@media (max-width: 345px) {
+  .navbar .brand__name { display: none; }
+}

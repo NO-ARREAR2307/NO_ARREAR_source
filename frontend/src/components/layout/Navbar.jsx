@@ -2,6 +2,8 @@ import { LogOut, Menu } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import logo from '../../assets/logo.png'
 import useAuth from '../../hooks/useAuth.js'
+import { releasePush } from '../../services/pushService.js'
+import NotificationBell from '../notifications/NotificationBell.jsx'
 import Button from '../ui/Button.jsx'
 
 function Navbar({ onMenuClick }) {
@@ -19,8 +21,9 @@ function Navbar({ onMenuClick }) {
         </Link>
       </div>
       <div className="navbar__right">
+        <NotificationBell />
         {user?.name && <span className="navbar__user">{user.name}</span>}
-        <Button size="sm" variant="outline" className="btn--on-dark" onClick={logout}>
+        <Button size="sm" variant="outline" className="btn--on-dark" onClick={() => { releasePush(); logout() }}>
           <LogOut size={16} /> Logout
         </Button>
       </div>

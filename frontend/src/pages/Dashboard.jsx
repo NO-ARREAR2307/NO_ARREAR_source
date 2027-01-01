@@ -1,5 +1,6 @@
 import { ArrowRight, BadgeCheck, BookOpen, Building2, GraduationCap, Layers } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import NotificationPanel from '../components/notifications/NotificationPanel.jsx'
 import { Button, Card, DetailsSkeleton, ProfileState, StatCardSkeleton } from '../components/ui'
 import useProfileView from '../hooks/useProfileView.js'
 import { semesterLabel } from '../utils/semester.js'
@@ -33,6 +34,8 @@ function Dashboard() {
           </Button>
         </Link>
       </section>
+
+      <NotificationPanel />
 
       {(view.failed || view.empty || view.stale) && (
         <div className="section"><ProfileState view={view} /></div>

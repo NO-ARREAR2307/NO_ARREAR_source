@@ -9,6 +9,9 @@ const adminRoutes = require('./adminRoutes');
 const academicRoutes = require('./academicRoutes');
 const savedQuestionSetRoutes = require('./savedQuestionSetRoutes');
 const sharedRoutes = require('./sharedRoutes');
+const studyPlanRoutes = require('./studyPlanRoutes');
+const notificationRoutes = require('./notificationRoutes');
+const pushRoutes = require('./pushRoutes');
 
 const router = express.Router();
 
@@ -22,5 +25,8 @@ router.use('/admin', adminRoutes);
 router.use('/academic', academicRoutes);
 router.use('/saved-question-sets', savedQuestionSetRoutes);
 router.use('/shared', sharedRoutes);
+router.use('/study-plans', studyPlanRoutes);
+router.use('/notifications', notificationRoutes);
+router.use('/push', pushRoutes);
 
 module.exports = router;

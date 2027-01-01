@@ -2,7 +2,7 @@ import { CalendarClock, Check, ChevronLeft, ChevronRight, Circle, Pencil, Trash2
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '../ui'
-import { addDays, clampDate, formatDate, minutesOf, startOfWeek, today } from '../../utils/studyPlanner.js'
+import { addDays, clampDate, daysBetween, formatDate, minutesOf, startOfWeek, today } from '../../utils/studyPlanner.js'
 
 function SessionItem({ session, actions, pendingId, compact }) {
   const done = session.status === 'completed'
@@ -39,21 +39,36 @@ function SessionItem({ session, actions, pendingId, compact }) {
   )
 }
 
+/** The date to open on: the next session still ahead, else today, else (plan over) the first session. */
+const firstActiveDate = (sessions, from, to) => {
+  const now = today()
+  const dates = sessions.map((s) => s.date).filter((d) => d >= from && d <= to).sort()
+  const next = dates.find((d) => d >= now)
+  if (next) return next
+  return now <= to ? clampDate(now, from, to) : dates[0] ?? from
+}
+
 /**
  * Daily and weekly views of sessions between `from` and `to`. Without `actions` it is a read-only preview.
+ * Only plan dates are shown, and past days without sessions are tucked away.
  * The parent gives it a `key` per plan so the selected date resets when the plan changes.
  */
 function Timetable({ sessions, from, to, actions, pendingId, onAdd }) {
   const [view, setView] = useState('week')
-  const [date, setDate] = useState(() => clampDate(today(), from, to))
+  const [date, setDate] = useState(() => firstActiveDate(sessions, from, to))
+  const [showEarlier, setShowEarlier] = useState(false)
 
   const weekStart = startOfWeek(date)
-  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
-  const step = view === 'week' ? 7 : 1
-  const canBack = view === 'week' ? weekStart > from : date > from
-  const canForward = view === 'week' ? addDays(weekStart, 6) < to : date < to
-  const move = (direction) => setDate(clampDate(addDays(date, direction * step), from, to))
   const onDay = (day) => sessions.filter((s) => s.date === day)
+  const planDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).filter((d) => d >= from && d <= to)
+  const earlier = planDays.filter((d) => d < today() && !onDay(d).length)
+  const weekDays = showEarlier ? planDays : planDays.filter((d) => !earlier.includes(d))
+  const weekNumber = (daysBetween(startOfWeek(from), weekStart) - 1) / 7 + 1
+  const weekCount = (daysBetween(startOfWeek(from), startOfWeek(to)) - 1) / 7 + 1
+  const canBack = view === 'week' ? weekNumber > 1 : date > from
+  const canForward = view === 'week' ? weekNumber < weekCount : date < to
+  const move = (direction) =>
+    setDate(clampDate(view === 'week' ? addDays(weekStart, direction * 7) : addDays(date, direction), from, to))
   const daily = onDay(date)
 
   return (
@@ -76,8 +91,18 @@ function Timetable({ sessions, from, to, actions, pendingId, onAdd }) {
       <h3 className="timetable__heading">
         {view === 'day'
           ? formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })
-          : `${formatDate(weekStart, { day: 'numeric', month: 'short' })} to ${formatDate(weekDays[6])}`}
+          : `${formatDate(planDays[0], { day: 'numeric', month: 'short' })} to ${formatDate(planDays.at(-1))}`}
       </h3>
+      {view === 'week' && (
+        <p className="timetable__position">
+          Week {weekNumber} of {weekCount}
+          {earlier.length > 0 && (
+            <button type="button" aria-expanded={showEarlier} onClick={() => setShowEarlier((v) => !v)}>
+              {showEarlier ? 'Hide' : 'Show'} {earlier.length} past {earlier.length === 1 ? 'day' : 'days'} with no sessions
+            </button>
+          )}
+        </p>
+      )}
 
       {view === 'day' ? (
         daily.length ? (
@@ -94,24 +119,27 @@ function Timetable({ sessions, from, to, actions, pendingId, onAdd }) {
             {onAdd && <Button size="sm" variant="outline" onClick={() => onAdd(date)}>Add a session</Button>}
           </div>
         )
-      ) : (
+      ) : weekDays.length ? (
         <div className="timetable__week">
           {weekDays.map((day) => {
-            const outside = day < from || day > to
             const list = onDay(day)
             return (
-              <section key={day} className={`timetable__column ${day === today() ? 'is-today' : ''} ${outside ? 'is-outside' : ''}`}>
-                <button type="button" className="timetable__date" disabled={outside} onClick={() => { setDate(day); setView('day') }}>
-                  {formatDate(day, { weekday: 'short', day: 'numeric' })}
+              <section key={day} className={`timetable__column ${day === today() ? 'is-today' : ''}`}>
+                <button type="button" className="timetable__date" onClick={() => { setDate(day); setView('day') }}>
+                  {formatDate(day, { weekday: 'short', day: 'numeric', month: 'short' })}
                 </button>
                 {list.length ? (
                   <ol>{list.map((s) => <SessionItem key={s._id} session={s} compact />)}</ol>
                 ) : (
-                  <p className="timetable__free">{outside ? 'Outside plan' : 'No sessions'}</p>
+                  <p className="timetable__free">No sessions</p>
                 )}
               </section>
             )
           })}
+        </div>
+      ) : (
+        <div className="status status--empty">
+          <p className="status__title">No sessions in these past days</p>
         </div>
       )}
       {view === 'week' && <p className="field__msg">Choose a date to {actions ? 'update, edit or reschedule its sessions' : 'see breaks and revision material'}.</p>}

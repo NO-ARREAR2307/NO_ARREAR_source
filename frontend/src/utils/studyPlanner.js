@@ -40,19 +40,28 @@ export const newSubject = (values = {}) => {
   return { key: `subject-${keySeed}`, name: '', examDate: '', ...values }
 }
 
-/** Form values for a new plan, or for editing an existing one. */
+const DEFAULT_DAYS = { monday: '2', tuesday: '2', wednesday: '2', thursday: '2', friday: '2' }
+
+/** Form values for a new plan (with ready-to-use defaults), or for editing an existing one. */
 export const formFromPlan = (plan) => ({
-  name: plan?.name ?? '',
+  name: plan?.name ?? 'My study plan',
   subjects: plan
     ? plan.subjects.map((s) => newSubject({ _id: s._id, subjectId: s.subjectId, name: s.name, examDate: s.examDate ?? '' }))
     : [newSubject()],
-  days: Object.fromEntries((plan?.availability ?? []).map((a) => [a.day, String(a.hours)])),
+  days: plan ? Object.fromEntries(plan.availability.map((a) => [a.day, String(a.hours)])) : { ...DEFAULT_DAYS },
   startDate: plan?.startDate ?? today(),
   durationDays: String(plan ? daysBetween(plan.startDate, plan.endDate) : 14),
   preferredStartTime: '18:00',
   sessionMinutes: '50',
   breakMinutes: '10',
+  durationTouched: Boolean(plan), // until then the length follows the last exam date
 })
+
+/** Days from the start date up to the day before the last exam, or 0 when there is none ahead. */
+export const daysUntilLastExam = (form) => {
+  const last = form.subjects.map((s) => s.examDate).filter(Boolean).sort().at(-1)
+  return last && form.startDate && last > form.startDate ? daysBetween(form.startDate, last) - 1 : 0
+}
 
 const inRange = (value, min, max) => value !== '' && Number(value) >= min && Number(value) <= max
 const isWhole = (value, min, max) => inRange(value, min, max) && Number.isInteger(Number(value))
@@ -84,6 +93,12 @@ export const validateAiOptions = (form) => {
   if (!isWhole(form.sessionMinutes, 30, 90)) errors.sessionMinutes = 'Choose 30 to 90 minutes.'
   if (!isWhole(form.breakMinutes, 5, 30)) errors.breakMinutes = 'Choose 5 to 30 minutes.'
   return errors
+}
+
+/** The wizard step (1 to 3) on which a validatePlanForm error is shown. */
+export const stepOfError = (field) => {
+  if (field === 'name' || field.startsWith('name-') || field.startsWith('exam-')) return 1
+  return field === 'days' ? 2 : 3
 }
 
 export const aiOptions = (form) => ({

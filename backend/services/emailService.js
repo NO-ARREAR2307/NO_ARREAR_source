@@ -214,10 +214,24 @@ const sendOtpEmail = async ({ to, name, otp, expiresInMinutes, purpose }) => {
   }
 };
 
+/**
+ * Sends any other message from the configured sender (used by the Study Planner emails). A failure is logged
+ * here and the original error is re-thrown, so the caller can decide whether to retry.
+ */
+const sendEmail = async ({ to, subject, text, html }) => {
+  const { fromAddress, fromName } = config.email;
+  try {
+    await getTransport().sendMail({ from: { name: fromName, address: fromAddress }, to, subject, text, html });
+  } catch (err) {
+    logSendFailure(err, { to });
+    throw err;
+  }
+};
+
 // Test hook: replace the Brevo transport with a fake ({ sendMail }). Pass nothing to restore.
 const _setTransportForTests = (fake) => {
   transport = null;
   transportFactory = fake ? () => fake : createBrevoTransport;
 };
 
-module.exports = { sendOtpEmail, isEmailConfigured, buildOtpMessage, _setTransportForTests, _getFailureHintForTests: getFailureHint };
+module.exports = { sendOtpEmail, sendEmail, escapeHtml, isEmailConfigured, buildOtpMessage, _setTransportForTests, _getFailureHintForTests: getFailureHint };

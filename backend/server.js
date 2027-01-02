@@ -29,6 +29,10 @@ if (isEmailConfigured()) {
   logger.warn('Brevo email is not configured: verification emails cannot be sent (registration still works; resending a code answers 503) until BREVO_API_KEY and EMAIL_FROM_ADDRESS are set.');
 }
 
+if (config.studyEmail.enabled && config.scheduler.enabled && isEmailConfigured()) {
+  logger.info(`Study emails on (daily reminder ${config.studyEmail.pendingTime}, summary ${config.studyEmail.summaryTime}, student local time).`);
+}
+
 if (config.onRender && !process.env.PAPERS_UPLOAD_DIR) {
   logger.warn('PAPERS_UPLOAD_DIR is not set: uploaded study materials are lost on every restart. Point it at a persistent disk.');
 }

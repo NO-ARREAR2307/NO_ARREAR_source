@@ -17,5 +17,6 @@ const StudyPlan = require('./StudyPlan');
 const StudySession = require('./StudySession');
 const Notification = require('./Notification');
 const PushSubscription = require('./PushSubscription');
+const EmailNotification = require('./EmailNotification');
 
-module.exports = { User, University, Department, Regulation, Semester, Subject, Paper, EmailOtp, PasswordReset, SavedQuestionSet, GeneratedQuestionSet, StudyPlan, StudySession, Notification, PushSubscription };
+module.exports = { User, University, Department, Regulation, Semester, Subject, Paper, EmailOtp, PasswordReset, SavedQuestionSet, GeneratedQuestionSet, StudyPlan, StudySession, Notification, PushSubscription, EmailNotification };

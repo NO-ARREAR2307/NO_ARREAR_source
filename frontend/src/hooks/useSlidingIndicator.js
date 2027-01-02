@@ -7,6 +7,7 @@ import { useLayoutEffect, useRef } from 'react'
 function useSlidingIndicator() {
   const listRef = useRef(null)
   const indicatorRef = useRef(null)
+  const revealedRef = useRef(null)
 
   useLayoutEffect(() => {
     const list = listRef.current
@@ -36,10 +37,13 @@ function useSlidingIndicator() {
     place()
     // Keep the active item visible when the list scrolls sideways (never scrolls the page).
     const active = list.querySelector('.is-active')
-    if (active && list.scrollWidth > list.clientWidth) {
+    if (active && active !== revealedRef.current && list.scrollWidth > list.clientWidth) {
+      const still = !revealedRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const offset = active.getBoundingClientRect().left - list.getBoundingClientRect().left
-      list.scrollTo({ left: list.scrollLeft + offset - (list.clientWidth - active.offsetWidth) / 2 })
+      list.scrollTo({ left: list.scrollLeft + offset - (list.clientWidth - active.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' })
     }
+
+    revealedRef.current = active
 
     const observer = new ResizeObserver(place)
     observer.observe(list)

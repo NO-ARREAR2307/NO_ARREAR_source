@@ -115,6 +115,13 @@ const config = {
     // 10 to 60 seconds, so that "starts now" reminders are never more than a minute late.
     intervalMs: Math.min(60, Math.max(10, toInt(process.env.SCHEDULER_INTERVAL_SECONDS, 30))) * 1000,
   },
+  // Study Planner emails (services/studyEmailService.js), sent through the Brevo settings above. The two daily
+  // times are wall clock times in each student's own time zone.
+  studyEmail: {
+    enabled: (process.env.STUDY_EMAILS_ENABLED || 'true').trim().toLowerCase() !== 'false',
+    pendingTime: (process.env.STUDY_PENDING_EMAIL_TIME || '09:00').trim(),
+    summaryTime: (process.env.STUDY_SUMMARY_EMAIL_TIME || '21:00').trim(),
+  },
   // Student email verification codes (services/otpService.js). The 6-digit length and the 5-minute
   // lifetime are fixed in the service on purpose; only the resend limits are configurable.
   emailOtp: {
@@ -192,6 +199,9 @@ const validateEnv = () => {
   }
   if (config.email.fromAddress && !EMAIL_PATTERN.test(config.email.fromAddress)) {
     problems.push('EMAIL_FROM_ADDRESS is not a valid email address.');
+  }
+  if (![config.studyEmail.pendingTime, config.studyEmail.summaryTime].every((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t))) {
+    problems.push('STUDY_PENDING_EMAIL_TIME and STUDY_SUMMARY_EMAIL_TIME must be 24-hour times such as 09:00 or 21:00.');
   }
   const rawCooldown = process.env.OTP_RESEND_COOLDOWN_SECONDS;
   if (rawCooldown !== undefined && rawCooldown.trim() !== '') {

@@ -7,6 +7,7 @@ const { ROLES } = require('../utils/roles');
 const { DAY_MS } = require('../validators/studyPlanValidators');
 const { sessionStage, remindSession, hideSessionReminders } = require('./notificationService');
 const { deliverDue } = require('./pushService');
+const { queueSessionEmails, runEmailPass } = require('./studyEmailService');
 
 // Phase 6: automated study reminders. The schedule lives in the database (StudySession.reminderAt), so nothing
 // is lost on a restart, and several server processes can run this: a session is claimed atomically and the
@@ -31,9 +32,15 @@ const rememberTimeZone = async (user, timeZone) => {
   await User.updateOne({ _id: user._id }, { $set: { timeZone } });
 };
 
-/** Sessions saved before the scheduler existed have no reminderAt yet. Safe to repeat on every start. */
+/**
+ * Makes sessions saved before the scheduler existed, and ones waiting for a later time, due once more, so that
+ * newer reminder times (such as the 30-minute email) apply to them. Safe to repeat on every start.
+ */
 const backfill = () =>
-  StudySession.updateMany(recentPending({ reminderAt: { $exists: false } }), { $set: { reminderAt: new Date() } });
+  StudySession.updateMany(
+    recentPending({ $or: [{ reminderAt: { $exists: false } }, { reminderAt: { $gt: new Date() } }] }),
+    { $set: { reminderAt: new Date() } }
+  );
 
 const processSession = async (due, plans, students) => {
   // Claim: only the process that moves reminderAt on from the value it read may continue.
@@ -51,8 +58,10 @@ const processSession = async (due, plans, students) => {
   let created = [];
   // Without a known time zone the session is parked; rememberTimeZone schedules it when the student returns.
   if (plan && student && student.timeZone) {
-    const { stage, nextAt: next } = sessionStage(session, { timeZone: student.timeZone }, Date.now());
-    nextAt = next;
+    const now = Date.now();
+    const { stage, nextAt: next } = sessionStage(session, { timeZone: student.timeZone }, now);
+    const emailAt = await queueSessionEmails(session, student.timeZone, stage, now);
+    nextAt = emailAt && (!next || emailAt < next) ? emailAt : next;
     if (stage !== 'later' && stage !== 'expired') created = await remindSession(session, plan, stage);
   }
 
@@ -100,7 +109,16 @@ const processDueSessions = async () => {
   }
 };
 
-/** One pass: due reminders, then push retries. Never rejects. */
+let stopping = false;
+let emailRun = null;
+
+/** Emails are sent beside the reminder loop, never inside it: a slow Brevo must not delay push reminders. */
+const startEmailPass = () => {
+  if (!emailRun) emailRun = runEmailPass(() => stopping).finally(() => { emailRun = null; });
+  return emailRun;
+};
+
+/** One pass: due reminders, then push retries, then (without waiting) emails. Never rejects. */
 const runOnce = async () => {
   try {
     await processDueSessions();
@@ -108,6 +126,7 @@ const runOnce = async () => {
     logger.error(`Reminder scheduler run failed: ${err.message}`);
   }
   await deliverDue();
+  startEmailPass();
 };
 
 let timer = null;
@@ -125,6 +144,7 @@ const tick = () => {
 const start = () => {
   if (active || !config.scheduler.enabled) return;
   active = true;
+  stopping = false;
   logger.info(`Study reminder scheduler started (every ${config.scheduler.intervalMs / 1000} s).`);
   running = backfill()
     .catch((err) => logger.error(`Reminder backfill failed: ${err.message}`))
@@ -133,8 +153,10 @@ const start = () => {
 
 const stop = async () => {
   active = false;
+  stopping = true; // no further email is started; the one being sent is finished
   clearTimeout(timer);
   await running;
+  await emailRun;
 };
 
-module.exports = { start, stop, runOnce, backfill, rememberTimeZone };
+module.exports = { start, stop, runOnce, startEmailPass, backfill, rememberTimeZone };

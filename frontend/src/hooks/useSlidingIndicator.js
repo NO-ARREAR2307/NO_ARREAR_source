@@ -26,7 +26,7 @@ function useSlidingIndicator() {
       const base = list.getBoundingClientRect()
       indicator.style.width = `${box.width}px`
       indicator.style.height = `${box.height}px`
-      indicator.style.transform = `translate(${box.left - base.left + list.scrollLeft}px, ${box.top - base.top + list.scrollTop}px)`
+      indicator.style.transform = `translate3d(${box.left - base.left + list.scrollLeft}px, ${box.top - base.top + list.scrollTop}px, 0)`
       indicator.style.opacity = '1'
       if (first) {
         indicator.getBoundingClientRect()

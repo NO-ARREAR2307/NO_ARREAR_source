@@ -53,20 +53,6 @@
     rgba(16, 0, 1, 0.9);
 }
 
-/* Sidebar */
-.glass-sidebar {
-  background: linear-gradient(180deg, rgba(42, 10, 12, 0.78), rgba(16, 0, 1, 0.82));
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-  border-right: 1px solid rgba(255, 239, 147, 0.16);
-  box-shadow: 8px 0 32px rgba(16, 0, 1, 0.18);
-  overflow-y: auto;
-}
-.glass-sidebar .sidebar__link { border: 1px solid transparent; transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
-.glass-sidebar .sidebar__link:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 239, 147, 0.2); transform: translateX(2px); }
-.glass-sidebar .sidebar__link.is-active { background: linear-gradient(135deg, rgba(220, 2, 8, 0.9), rgba(176, 1, 6, 0.85)); border-color: rgba(255, 239, 147, 0.35); box-shadow: 0 6px 18px rgba(220, 2, 8, 0.35); }
-.glass-sidebar .skeleton { background-color: rgba(255, 255, 255, 0.14); }
-
 /* Profile page */
 .details dt { display: flex; align-items: center; gap: var(--space-1); }
 .info-grid { display: grid; gap: var(--space-4); grid-template-columns: 1fr; margin: 0; }
@@ -95,14 +81,12 @@
 /* Fallbacks and accessibility */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass, .app-main .card, .skeleton-card { background: rgba(255, 255, 255, 0.94); }
-  .glass-sidebar { background: var(--black-red-soft); }
 }
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
-  .glass, .glass--interactive:hover, .glass-sidebar .sidebar__link, .info-tile { transition: none; transform: none; }
+  .glass, .glass--interactive:hover, .info-tile { transition: none; transform: none; }
 }
 /* Phones: lighter blur keeps scrolling smooth */
 @media (max-width: 899px) {
   .glass, .app-main .card { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-  .glass-sidebar { background: linear-gradient(180deg, rgba(42, 10, 12, 0.94), rgba(16, 0, 1, 0.96)); }
 }

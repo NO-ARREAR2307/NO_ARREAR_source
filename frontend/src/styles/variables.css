@@ -49,8 +49,8 @@
   --focus-ring: 0 0 0 3px rgba(220, 2, 8, 0.28);
 
   /* Layout */
-  --navbar-h: 64px;
-  --sidebar-w: 248px;
+  --header-h: 64px;
+  --navbar-h: 148px; /* total fixed height: header + floating pill nav */
   --container-w: 1120px;
   --transition: 0.18s ease;
 }

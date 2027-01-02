@@ -46,7 +46,7 @@ export function DetailsSkeleton({ rows = 4, columns = true }) {
   )
 }
 
-/** Placeholder for the sidebar's academic summary chips. */
+/** Placeholder for the academic summary chips. */
 export function ChipSkeleton() {
   return <Skeleton width="3.2rem" height="1.2rem" radius="var(--radius-full)" />
 }

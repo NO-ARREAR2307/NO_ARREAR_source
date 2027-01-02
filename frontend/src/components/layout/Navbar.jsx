@@ -1,4 +1,4 @@
-import { LogOut, Menu } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import logo from '../../assets/logo.png'
 import useAuth from '../../hooks/useAuth.js'
@@ -6,15 +6,12 @@ import { releasePush } from '../../services/pushService.js'
 import NotificationBell from '../notifications/NotificationBell.jsx'
 import Button from '../ui/Button.jsx'
 
-function Navbar({ onMenuClick }) {
+function Navbar() {
   const { user, logout } = useAuth()
 
   return (
     <header className="navbar">
       <div className="navbar__left">
-        <button type="button" className="icon-btn navbar__menu" onClick={onMenuClick} aria-label="Open navigation">
-          <Menu size={20} />
-        </button>
         <Link to="/dashboard" className="brand">
           <img src={logo} alt="NO_ARREAR logo" className="brand__logo" />
           <span className="brand__name">NO_ARREAR</span>

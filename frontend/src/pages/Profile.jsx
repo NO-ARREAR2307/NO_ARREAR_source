@@ -7,7 +7,7 @@ import { semesterLabel } from '../utils/semester.js'
 
 const Value = ({ children }) => (children ? <dd>{children}</dd> : <dd className="muted">Not set</dd>)
 
-/** Profile page. Sections carry ids (#personal, #course, #department, #semester) that the sidebar links to. */
+/** Profile page. Sections carry ids (#personal, #course, #department, #semester) that can be linked to directly. */
 function Profile() {
   const view = useProfileView()
   const { user, loading } = view

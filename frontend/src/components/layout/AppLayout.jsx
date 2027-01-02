@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import PageLoader from '../ui/PageLoader.jsx'
 import NotificationProvider from '../../context/NotificationProvider.jsx'
@@ -7,10 +7,9 @@ import useAuth from '../../hooks/useAuth.js'
 import { releaseForeignPush } from '../../services/pushService.js'
 import { isAdmin } from '../../utils/roles.js'
 import Navbar from './Navbar.jsx'
-import Sidebar from './Sidebar.jsx'
+import PillNav from './PillNav.jsx'
 
 function AppLayout() {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
   const { pathname } = useLocation()
   const { user } = useAuth()
 
@@ -25,8 +24,8 @@ function AppLayout() {
 
   const shell = (
     <div className="app-shell">
-      <Navbar onMenuClick={() => setSidebarOpen(true)} />
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Navbar />
+      <PillNav />
       <main className="app-main">
         <div className="container">
           <Suspense fallback={<PageLoader />}><Outlet /></Suspense>

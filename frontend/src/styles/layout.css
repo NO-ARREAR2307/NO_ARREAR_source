@@ -116,8 +116,9 @@
 /* Spring glide. The cubic-bezier is the fallback where linear() is unsupported. */
 .pillnav__bar .slide-indicator {
   will-change: transform;
-  transition: transform 520ms cubic-bezier(0.32, 0.72, 0.25, 1), width 520ms cubic-bezier(0.32, 0.72, 0.25, 1), height 520ms ease, opacity 200ms ease;
-  transition-timing-function: linear(0, 0.059, 0.191, 0.348, 0.501, 0.637, 0.748, 0.834, 0.898, 0.943, 0.974, 0.993, 1.004, 1.009, 1.011, 1.011, 1.010, 1.008, 1.006, 1.005, 1.003, 1.002, 1.001, 1.001, 1), linear(0, 0.059, 0.191, 0.348, 0.501, 0.637, 0.748, 0.834, 0.898, 0.943, 0.974, 0.993, 1.004, 1.009, 1.011, 1.011, 1.010, 1.008, 1.006, 1.005, 1.003, 1.002, 1.001, 1.001, 1), ease, ease;
+  transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1), width 560ms cubic-bezier(0.22, 1, 0.36, 1), height 300ms ease, opacity 220ms ease;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 /* Keeps the centred bar still when a page gains or loses its scrollbar */
 html { scrollbar-gutter: stable; }
